@@ -174,9 +174,11 @@ function DateTimePicker({
 export default function AdvertisementDashboard() {
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
-  const { data: accounts } = useAccounts();
+  const { data: accounts, isLoading: accountsLoading } = useAccounts();
   const activeAccountIds = useMarketplaceStore((s) => s.activeAccountIds);
-  const currentAccount = accounts?.find((a) => a.id.toString() === activeAccountIds[0]);
+  const currentAccount = accounts?.find((account) =>
+    activeAccountIds.includes(account.id.toString()),
+  );
 
   const { data: savedConfig, isLoading: configLoading } = useAdConfig(currentAccount?.id);
   const {
@@ -358,6 +360,10 @@ export default function AdvertisementDashboard() {
   };
 
   // Render logic
+
+  if (accountsLoading) {
+    return <PageLoader />;
+  }
 
   if (!currentAccount) {
     return (
