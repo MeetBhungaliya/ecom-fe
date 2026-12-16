@@ -6,11 +6,11 @@ import {
   useDashboardStats,
   type DashboardActivity,
 } from '@/hooks/use-dashboard';
+import { useSelectedAccounts } from '@/hooks/use-selected-accounts';
 import { cn } from '@/lib/cn';
 import { timeAgo } from '@/lib/date';
 import { formatCurrency, formatPercentage } from '@/lib/formatters';
 import { useAuthStore } from '@/store/auth.store';
-import { useMarketplaceStore } from '@/store/marketplace.store';
 import { useWebSocketChannel } from '@/context/ws-context';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -346,8 +346,8 @@ function ActivityItem({ activity }: { activity: DashboardActivity }) {
 export default function DashboardPage() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
-  const activeAccountIds = useMarketplaceStore((s) => s.activeAccountIds);
-  const { data: statsData, isLoading: statsLoading } = useDashboardStats(activeAccountIds);
+  const { selectedAccountIds } = useSelectedAccounts();
+  const { data: statsData, isLoading: statsLoading } = useDashboardStats(selectedAccountIds);
 
   const { data: dbActivities, isLoading: activitiesLoading } = useDashboardActivities();
   const clearMutation = useClearActivities();

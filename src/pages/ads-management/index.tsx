@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTable, flexRender } from '@tanstack/react-table';
 import type { SortingState, RowSelectionState } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useAccounts } from '@/hooks/use-accounts';
-import { useMarketplaceStore } from '@/store/marketplace.store';
+import { useSelectedAccounts } from '@/hooks/use-selected-accounts';
 import { useInfiniteAdsCampaigns } from '@/hooks/use-ads-campaigns';
 import type { EnrichedAdsCampaign } from '@/hooks/use-ads-campaigns';
 import { useAdsSyncStore } from '@/store/ads.store';
@@ -64,18 +63,8 @@ const getColumnLabel = (id: string) => {
 // ============================================
 
 export default function AdsManagementPage() {
-  const { data: accounts } = useAccounts();
-  const activeAccountIds = useMarketplaceStore((s) => s.activeAccountIds);
-
-  // Accounts enabled in the top header selector
-  const enabledAccounts = useMemo(() => {
-    if (!accounts) return [];
-    return accounts.filter((a) => activeAccountIds.includes(a.id.toString()));
-  }, [accounts, activeAccountIds]);
-
-  const enabledAccountIds = useMemo(() => {
-    return enabledAccounts.map((a) => a.id.toString());
-  }, [enabledAccounts]);
+  const { accounts, selectedAccounts: enabledAccounts, selectedAccountIds: enabledAccountIds } =
+    useSelectedAccounts();
 
   const accountsMap = useMemo(() => {
     const map: Record<string, string> = {};

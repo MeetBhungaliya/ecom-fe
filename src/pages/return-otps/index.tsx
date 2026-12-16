@@ -1,8 +1,7 @@
 import type { ReturnOtpData } from '@/hooks/use-return-otps';
-import { useAccounts } from '@/hooks/use-accounts';
 import { useReturnOtps } from '@/hooks/use-return-otps';
+import { useSelectedAccounts } from '@/hooks/use-selected-accounts';
 import { cn } from '@/lib/cn';
-import { useMarketplaceStore } from '@/store/marketplace.store';
 import { differenceInMilliseconds, format, isValid, parseISO } from 'date-fns';
 import { AlertCircle, Clock, KeyRound, Package, Phone, Truck } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -328,11 +327,7 @@ function LoadingSkeleton() {
 // ============================================
 
 export default function ReturnOtpsPage() {
-  const activeAccountIds = useMarketplaceStore((s) => s.activeAccountIds);
-  const { data: accounts, isLoading: accountsLoading } = useAccounts();
-  const selectedAccountIds = activeAccountIds.filter((id) =>
-    accounts?.some((account) => account.id.toString() === id),
-  );
+  const { accountsLoading, selectedAccountIds } = useSelectedAccounts();
   const { data: accountsData, isLoading, error } = useReturnOtps(selectedAccountIds);
 
   if (accountsLoading) {

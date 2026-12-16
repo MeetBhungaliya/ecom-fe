@@ -8,14 +8,13 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '@/constants/routes';
-import { useAccounts } from '@/hooks/use-accounts';
 import { useAdConfig } from '@/hooks/use-ad-config';
 import { useIsDesktop } from '@/hooks/use-media-query';
+import { useSelectedAccounts } from '@/hooks/use-selected-accounts';
 import { PageLoader } from '@/app/router';
 import { useJobWs } from '@/hooks/use-job-ws';
 import { api } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
-import { useMarketplaceStore } from '@/store/marketplace.store';
 import { format, setHours, setMinutes } from 'date-fns';
 import {
   Calendar as CalendarIcon,
@@ -174,11 +173,7 @@ function DateTimePicker({
 export default function AdvertisementDashboard() {
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
-  const { data: accounts, isLoading: accountsLoading } = useAccounts();
-  const activeAccountIds = useMarketplaceStore((s) => s.activeAccountIds);
-  const currentAccount = accounts?.find((account) =>
-    activeAccountIds.includes(account.id.toString()),
-  );
+  const { currentAccount, accountsLoading } = useSelectedAccounts();
 
   const { data: savedConfig, isLoading: configLoading } = useAdConfig(currentAccount?.id);
   const {

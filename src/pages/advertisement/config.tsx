@@ -3,11 +3,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ROUTES } from '@/constants/routes';
-import { useAccounts } from '@/hooks/use-accounts';
+import { PageLoader } from '@/app/router';
 import { useAdConfig, useDeleteAdConfig, useSaveAdConfig } from '@/hooks/use-ad-config';
+import { useSelectedAccounts } from '@/hooks/use-selected-accounts';
 import { cn } from '@/lib/cn';
 import { extractDeepKeys } from '@/lib/extract-keys';
-import { useMarketplaceStore } from '@/store/marketplace.store';
 import { AlertCircle, ArrowLeft, Check, Code2, Globe, Save, Trash2, Zap } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -83,9 +83,7 @@ function MultiSelectDropdown({
 
 export default function AdConfigPage() {
   const navigate = useNavigate();
-  const { data: accounts } = useAccounts();
-  const activeAccountIds = useMarketplaceStore((s) => s.activeAccountIds);
-  const currentAccount = accounts?.find((a) => a.id.toString() === activeAccountIds[0]);
+  const { currentAccount, accountsLoading } = useSelectedAccounts();
 
   const { data: savedConfig, isLoading } = useAdConfig(currentAccount?.id);
   const saveConfigMutation = useSaveAdConfig();
@@ -164,6 +162,10 @@ export default function AdConfigPage() {
       toast.error('Failed to delete configuration');
     }
   };
+
+  if (accountsLoading) {
+    return <PageLoader />;
+  }
 
   if (!currentAccount) {
     return (
