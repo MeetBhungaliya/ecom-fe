@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccounts } from '@/hooks/use-accounts';
 import { useIsDesktop } from '@/hooks/use-media-query';
 import { useJobWs } from '@/hooks/use-job-ws';
+import { PageLoader } from '@/app/router';
 import { api } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { useMarketplaceStore } from '@/store/marketplace.store';
@@ -147,9 +148,14 @@ function DateRangePickerField({
 
 export default function FlexiGrowthOfferPage() {
   const isDesktop = useIsDesktop();
-  const { data: accounts } = useAccounts();
+  const { data: accounts, isLoading: accountsLoading } = useAccounts();
   const activeAccountIds = useMarketplaceStore((s) => s.activeAccountIds);
-  const currentAccount = accounts?.find((a) => a.id.toString() === activeAccountIds[0]);
+  // The account selector supports multiple accounts, and persisted selections can
+  // include accounts that have since been removed. Resolve a selected account
+  // from the currently available list instead of relying on the first stored ID.
+  const currentAccount = accounts?.find((account) =>
+    activeAccountIds.includes(account.id.toString()),
+  );
 
   const {
     status,
@@ -332,6 +338,10 @@ export default function FlexiGrowthOfferPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (accountsLoading) {
+    return <PageLoader />;
+  }
 
   if (!currentAccount) {
     return (

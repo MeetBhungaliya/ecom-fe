@@ -1,4 +1,5 @@
 import type { ReturnOtpData } from '@/hooks/use-return-otps';
+import { useAccounts } from '@/hooks/use-accounts';
 import { useReturnOtps } from '@/hooks/use-return-otps';
 import { cn } from '@/lib/cn';
 import { useMarketplaceStore } from '@/store/marketplace.store';
@@ -328,9 +329,23 @@ function LoadingSkeleton() {
 
 export default function ReturnOtpsPage() {
   const activeAccountIds = useMarketplaceStore((s) => s.activeAccountIds);
-  const { data: accountsData, isLoading, error } = useReturnOtps(activeAccountIds);
+  const { data: accounts, isLoading: accountsLoading } = useAccounts();
+  const selectedAccountIds = activeAccountIds.filter((id) =>
+    accounts?.some((account) => account.id.toString() === id),
+  );
+  const { data: accountsData, isLoading, error } = useReturnOtps(selectedAccountIds);
 
-  if (activeAccountIds.length === 0) return <EmptyState />;
+  if (accountsLoading) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <LoadingSkeleton key={i} />
+        ))}
+      </div>
+    );
+  }
+
+  if (selectedAccountIds.length === 0) return <EmptyState />;
 
   return (
     <div className="space-y-5">
@@ -346,7 +361,7 @@ export default function ReturnOtpsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <AnimatePresence mode="popLayout">
           {isLoading
-            ? Array.from({ length: Math.min(activeAccountIds.length, 3) }).map((_, i) => (
+            ? Array.from({ length: Math.min(selectedAccountIds.length, 3) }).map((_, i) => (
                 <motion.div
                   key={`skeleton-${i}`}
                   initial={{ opacity: 0 }}
